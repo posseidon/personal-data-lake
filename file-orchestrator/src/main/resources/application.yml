@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: file-orchestrator
+
+  datasource:
+    # Supabase direct connection (port 5432) - simpler for development
+    url: ${SUPABASE_DB_URL:jdbc:postgresql://aws-1-eu-west-1.pooler.supabase.com:6543/postgres}
+    username: ${SUPABASE_DB_USERNAME:postgres.vskxhzvdbegjmmfcddoh}
+    password: ${SUPABASE_DB_PASSWORD:your-password-here}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Keep pool small for Supabase connection pooler
+      maximum-pool-size: 3
+      minimum-idle: 1
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 600000
+      # Important for Supabase pooler in transaction mode
+      auto-commit: true
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+    cache-names:
+      - watchFolderConfigs
+      - machineRegistrations
+
+machine:
+  registration:
+    enabled: ${MACHINE_REGISTRATION_ENABLED:true}
+    machine-name: ${MACHINE_NAME:}
+    heartbeat-interval-ms: ${HEARTBEAT_INTERVAL:30000}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    hu.elte.inf.pet: INFO
+    org.springframework.cache: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
