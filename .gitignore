@@ -66,3 +66,4 @@ build/generated/aot/
 # AI Tools
 .claude/
 .gemini/
+.qodo/
