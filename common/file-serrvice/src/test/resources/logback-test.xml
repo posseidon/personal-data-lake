@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Test logging configuration -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Root logger -->
+    <root level="WARN">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+    <!-- Spring loggers -->
+    <logger name="org.springframework" level="INFO"/>
+    <logger name="org.springframework.ai" level="INFO"/>
+    <logger name="org.springframework.boot.test" level="INFO"/>
+
+    <!-- Application loggers -->
+    <logger name="hu.elte.inf.pet.common" level="DEBUG"/>
+</configuration>

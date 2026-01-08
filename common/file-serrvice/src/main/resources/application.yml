@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: file-serrvice
+
+  # Disable embedded web server - we're running as an MCP stdio server
+  main:
+    web-application-type: none
+    banner-mode: off
+
+  # MCP Server Configuration - Enable STDIO transport
+  ai:
+    mcp:
+      server:
+        stdio: true
+        name: file-utilities-mcp
+        version: 1.0.0
+
+# Logging - Suppress ALL output to avoid interfering with MCP protocol on stdout/stderr
+logging:
+  level:
+    root: OFF
+    '[org.springframework]': OFF
+    '[org.springframework.ai]': OFF
+    '[hu.elte.inf.pet.common]': OFF
+  pattern:
+    console: ''

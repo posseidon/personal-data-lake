@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: file-serrvice
+
+  # Enable web server for testing
+  main:
+    web-application-type: servlet
+    banner-mode: off
+
+  # MCP Server Configuration - Enable STDIO transport
+  ai:
+    mcp:
+      server:
+        stdio: true
+        name: file-utilities-mcp
+        version: 1.0.0
+
+# Logging - Enable for testing visibility
+logging:
+  level:
+    root: WARN
+    '[org.springframework]': INFO
+    '[org.springframework.ai]': INFO
+    '[hu.elte.inf.pet.common]': DEBUG
