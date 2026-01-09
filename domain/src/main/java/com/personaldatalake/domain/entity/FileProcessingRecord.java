@@ -5,10 +5,7 @@ import com.personaldatalake.domain.enums.StageStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -22,7 +19,9 @@ import java.util.UUID;
     @Index(name = "idx_machine_id", columnList = "detected_by_machine_id"),
     @Index(name = "idx_current_stage", columnList = "current_stage")
 })
-@Data
+@Getter
+@Setter
+@ToString
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -124,5 +123,40 @@ public class FileProcessingRecord {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = OffsetDateTime.now();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+
+        FileProcessingRecord that = (FileProcessingRecord) o;
+
+        if (detectedByMachineId != null ? !detectedByMachineId.equals(that.detectedByMachineId) : that.detectedByMachineId != null)
+            return false;
+        if (filePath != null ? !filePath.equals(that.filePath) : that.filePath != null) return false;
+        if (fileName != null ? !fileName.equals(that.fileName) : that.fileName != null) return false;
+        if (fileExtension != null ? !fileExtension.equals(that.fileExtension) : that.fileExtension != null)
+            return false;
+        if (fileSizeBytes != null ? !fileSizeBytes.equals(that.fileSizeBytes) : that.fileSizeBytes != null)
+            return false;
+        if (fileHashSha256 != null ? !fileHashSha256.equals(that.fileHashSha256) : that.fileHashSha256 != null)
+            return false;
+        if (fileCategory != null ? !fileCategory.equals(that.fileCategory) : that.fileCategory != null)
+            return false;
+        return mimeType != null ? mimeType.equals(that.mimeType) : that.mimeType == null;
+    }
+
+    @Override
+    public int hashCode() {
+        int result = detectedByMachineId != null ? detectedByMachineId.hashCode() : 0;
+        result = 31 * result + (filePath != null ? filePath.hashCode() : 0);
+        result = 31 * result + (fileName != null ? fileName.hashCode() : 0);
+        result = 31 * result + (fileExtension != null ? fileExtension.hashCode() : 0);
+        result = 31 * result + (fileSizeBytes != null ? fileSizeBytes.hashCode() : 0);
+        result = 31 * result + (fileHashSha256 != null ? fileHashSha256.hashCode() : 0);
+        result = 31 * result + (fileCategory != null ? fileCategory.hashCode() : 0);
+        result = 31 * result + (mimeType != null ? mimeType.hashCode() : 0);
+        return result;
     }
 }

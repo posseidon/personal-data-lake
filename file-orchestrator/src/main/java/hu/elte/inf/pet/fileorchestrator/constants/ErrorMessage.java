@@ -1,14 +1,17 @@
 package hu.elte.inf.pet.fileorchestrator.constants;
 
+import lombok.Getter;
+
 /**
  * Enumeration of error messages for file-orchestrator module.
  * Contains error level messages for exceptional situations.
  */
+@Getter
 public enum ErrorMessage {
 
     // Machine Registration Errors
-    MACHINE_REGISTRATION_FAILED("Machine registration failed"),
-    MACHINE_REGISTRATION_FAILED_APPLICATION_WILL_CONTINUE("Machine registration failed, but application will continue to start"),
+    REGISTRATION_FAILED("Registration failed"),
+    REGISTRATION_FAILED_APPLICATION_WILL_CONTINUE("Registration failed, but application will continue to start"),
     FAILED_TO_REGISTER_UPDATE_MACHINE("Failed to register/update machine"),
 
     // Heartbeat Errors
@@ -22,18 +25,20 @@ public enum ErrorMessage {
 
     // Machine Identity Errors
     FAILED_TO_LOAD_MACHINE_IDENTITY("Failed to load machine identity, using hostname-based fallback"),
+    WATCH_FOLDER_DOES_NOT_EXISTS("Watch Folder doesn't exists: {}"),
 
     // Shutdown Hook Errors
-    SHUTDOWN_HOOK_EXECUTION_ERROR("Error during shutdown hook execution");
+    SHUTDOWN_HOOK_EXECUTION_ERROR("Error during shutdown hook execution"),
+
+    // Startup Scanner Errors
+    STARTUP_SCAN_FAILED("Startup scan failed"),
+    FAILED_TO_SCAN_DIRECTORY("Failed to scan directory: {}"),
+    FAILED_TO_QUEUE_FILE("Failed to queue file: {}");
 
     private final String message;
 
     ErrorMessage(String message) {
         this.message = message;
-    }
-
-    public String getMessage() {
-        return message;
     }
 
     @Override

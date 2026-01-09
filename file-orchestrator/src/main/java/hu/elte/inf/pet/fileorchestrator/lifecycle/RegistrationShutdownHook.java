@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MachineRegistrationShutdownHook {
+public class RegistrationShutdownHook {
 
     private final MachineRegistrationService machineRegistrationService;
     private final MachineRegistrationProperties properties;
@@ -31,7 +31,7 @@ public class MachineRegistrationShutdownHook {
             // Run with timeout protection
             Thread shutdownThread = new Thread(() -> {
                 try {
-                    machineRegistrationService.markInactive();
+                    machineRegistrationService.markMachineInactive();
                     log.info(LogMessage.MACHINE_MARKED_AS_INACTIVE_SUCCESSFULLY.getMessage());
                 } catch (Exception e) {
                     log.error(ErrorMessage.FAILED_TO_MARK_MACHINE_INACTIVE_ON_SHUTDOWN.getMessage(), e);
@@ -45,7 +45,6 @@ public class MachineRegistrationShutdownHook {
                 log.warn(LogMessage.SHUTDOWN_HOOK_TIMED_OUT.getMessage());
                 shutdownThread.interrupt();
             }
-
         } catch (Exception e) {
             log.error(ErrorMessage.SHUTDOWN_HOOK_EXECUTION_ERROR.getMessage(), e);
         }
