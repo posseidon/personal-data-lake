@@ -24,11 +24,6 @@ public class RegistrationRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!properties.isEnabled()) {
-            log.info(LogMessage.MACHINE_REGISTRATION_IS_DISABLED.getMessage());
-            return;
-        }
-
         try {
             log.info(LogMessage.STARTING_MACHINE_REGISTRATION.getMessage());
             machineRegistrationService.registerOrUpdateMachine();

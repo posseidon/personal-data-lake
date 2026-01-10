@@ -1,6 +1,7 @@
 package hu.elte.inf.pet.fileorchestrator.service;
 
 import com.personaldatalake.domain.entity.WatchFolderConfig;
+import com.personaldatalake.domain.utility.FileUtil;
 import com.personaldatalake.domain.utility.MachineIdentity;
 import hu.elte.inf.pet.fileorchestrator.config.FileWatcherProperties;
 import hu.elte.inf.pet.fileorchestrator.repository.WatchFolderConfigRepository;
@@ -9,7 +10,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -35,20 +35,19 @@ public class WatchFolderService {
 
             createOrUpdate(currentMachineId);
         }else{
-            log.error(WATCH_FOLDER_DOES_NOT_EXISTS.getMessage(), fileWatcherProperties.getBasePath());
+            log.error(WATCH_FOLDER_DOES_NOT_EXISTS.getMessage(), fileWatcherProperties.getConfigs().getBasePath());
         }
     }
 
     private boolean checkWatchFolderExists(){
-        Path watchFolderPath = Path.of(fileWatcherProperties.getBasePath());
-        return Files.exists(watchFolderPath);
+        return FileUtil.exists(Path.of(fileWatcherProperties.getConfigs().getBasePath()));
     }
 
     private void createOrUpdate(String currentMachineId){
         Optional<WatchFolderConfig> watchFolderConfig = repository.findByMachineId(currentMachineId).stream().findFirst();
         WatchFolderConfig entity = watchFolderConfig.orElse(new WatchFolderConfig());
         entity.setMachineId(currentMachineId);
-        entity.setFolderPath(fileWatcherProperties.getBasePath());
+        entity.setFolderPath(fileWatcherProperties.getConfigs().getBasePath());
         entity.setDescription("01_Ingestion directory");
         entity.setUpdatedAt(OffsetDateTime.now());
         entity.setFolderAlias("Ingestion");

@@ -5,11 +5,20 @@ import org.springframework.context.annotation.Configuration;
 
 import lombok.Data;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @Configuration
-@ConfigurationProperties(prefix = "file-watcher.configs")
+@ConfigurationProperties(prefix = "file-watcher")
 public class FileWatcherProperties {
-    private long scanIntervalMs = 60000;
 
-    private String basePath;
+    private Configs configs = new Configs();
+    private List<String> defaultExcludePatterns = new ArrayList<>();
+
+    @Data
+    public static class Configs {
+        private long scanIntervalMs = 60000;
+        private String basePath;
+    }
 }

@@ -20,11 +20,6 @@ public class StartupScannerRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        // Only run startup scan if machine registration is enabled
-        if (!properties.isEnabled()) {
-            return;
-        }
-
         startupScannerService.performStartupScan();
     }
 }

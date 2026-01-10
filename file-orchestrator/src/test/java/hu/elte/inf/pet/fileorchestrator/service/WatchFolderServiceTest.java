@@ -35,6 +35,9 @@ class WatchFolderServiceTest {
     private FileWatcherProperties fileWatcherProperties;
 
     @Mock
+    private FileWatcherProperties.Configs configs;
+
+    @Mock
     private WatchFolderConfigRepository repository;
 
     @InjectMocks
@@ -52,6 +55,9 @@ class WatchFolderServiceTest {
         testMachineId = testMachineUuid.toString();
         machineIdentityMock = mockStatic(MachineIdentity.class);
         machineIdentityMock.when(MachineIdentity::loadOrCreate).thenReturn(testMachineUuid);
+
+        // Setup nested mocking for FileWatcherProperties.Configs
+        when(fileWatcherProperties.getConfigs()).thenReturn(configs);
     }
 
     @AfterEach
@@ -67,7 +73,7 @@ class WatchFolderServiceTest {
     void testRegisterOrUpdateWatchFolder_WhenFolderExistsAndNoExistingConfig_ShouldCreateNewConfig() {
         // Given
         String folderPath = tempDir.toString();
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of());
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -101,7 +107,7 @@ class WatchFolderServiceTest {
         existingConfig.setCreatedAt(createdAt);
         existingConfig.setUpdatedAt(createdAt);
 
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of(existingConfig));
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -126,7 +132,7 @@ class WatchFolderServiceTest {
     void testRegisterOrUpdateWatchFolder_WhenFolderDoesNotExist_ShouldNotSaveConfig() {
         // Given
         String nonExistentPath = tempDir.resolve("non-existent-folder").toString();
-        when(fileWatcherProperties.getBasePath()).thenReturn(nonExistentPath);
+        when(configs.getBasePath()).thenReturn(nonExistentPath);
 
         // When
         watchFolderService.registerOrUpdateWatchFolder();
@@ -149,7 +155,7 @@ class WatchFolderServiceTest {
         config2.setId(UUID.randomUUID());
         config2.setMachineId(testMachineId);
 
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of(config1, config2));
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -168,7 +174,7 @@ class WatchFolderServiceTest {
     void testRegisterOrUpdateWatchFolder_ShouldLoadMachineIdentity() {
         // Given
         String folderPath = tempDir.toString();
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of());
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -185,7 +191,7 @@ class WatchFolderServiceTest {
     void testCheckWatchFolderExists_WhenFolderExists_ShouldReturnTrue() throws Exception {
         // Given
         String existingFolderPath = tempDir.toString();
-        when(fileWatcherProperties.getBasePath()).thenReturn(existingFolderPath);
+        when(configs.getBasePath()).thenReturn(existingFolderPath);
 
         // When
         boolean result = invokePrivateMethod("checkWatchFolderExists", Boolean.class);
@@ -198,7 +204,7 @@ class WatchFolderServiceTest {
     void testCheckWatchFolderExists_WhenFolderDoesNotExist_ShouldReturnFalse() throws Exception {
         // Given
         String nonExistentPath = tempDir.resolve("non-existent").toString();
-        when(fileWatcherProperties.getBasePath()).thenReturn(nonExistentPath);
+        when(configs.getBasePath()).thenReturn(nonExistentPath);
 
         // When
         boolean result = invokePrivateMethod("checkWatchFolderExists", Boolean.class);
@@ -212,7 +218,7 @@ class WatchFolderServiceTest {
         // Given
         Path filePath = tempDir.resolve("test-file.txt");
         Files.createFile(filePath);
-        when(fileWatcherProperties.getBasePath()).thenReturn(filePath.toString());
+        when(configs.getBasePath()).thenReturn(filePath.toString());
 
         // When
         boolean result = invokePrivateMethod("checkWatchFolderExists", Boolean.class);
@@ -230,7 +236,7 @@ class WatchFolderServiceTest {
         Path symlinkPath = tempDir.resolve("symlink-dir");
         try {
             Files.createSymbolicLink(symlinkPath, targetDir);
-            when(fileWatcherProperties.getBasePath()).thenReturn(symlinkPath.toString());
+            when(configs.getBasePath()).thenReturn(symlinkPath.toString());
 
             // When
             boolean result = invokePrivateMethod("checkWatchFolderExists", Boolean.class);
@@ -248,7 +254,7 @@ class WatchFolderServiceTest {
     void testCreateOrUpdate_WhenNoExistingConfig_ShouldCreateNewConfig() throws Exception {
         // Given
         String folderPath = "/test/folder/path";
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of());
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -282,7 +288,7 @@ class WatchFolderServiceTest {
         existingConfig.setDescription("Old description");
         existingConfig.setCreatedAt(createdAt);
 
-        when(fileWatcherProperties.getBasePath()).thenReturn(newFolderPath);
+        when(configs.getBasePath()).thenReturn(newFolderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of(existingConfig));
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -306,7 +312,7 @@ class WatchFolderServiceTest {
     void testCreateOrUpdate_ShouldSetUpdatedAtToCurrentTime() throws Exception {
         // Given
         String folderPath = "/test/folder/path";
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of());
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -341,7 +347,7 @@ class WatchFolderServiceTest {
         config2.setId(secondId);
         config2.setMachineId(testMachineId);
 
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of(config1, config2));
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -360,7 +366,7 @@ class WatchFolderServiceTest {
     void testCreateOrUpdate_ShouldQueryRepositoryByMachineId() throws Exception {
         // Given
         String folderPath = "/test/folder/path";
-        when(fileWatcherProperties.getBasePath()).thenReturn(folderPath);
+        when(configs.getBasePath()).thenReturn(folderPath);
         when(repository.findByMachineId(testMachineId)).thenReturn(List.of());
         when(repository.save(any(WatchFolderConfig.class))).thenAnswer(invocation -> invocation.getArgument(0));
 

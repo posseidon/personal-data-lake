@@ -33,7 +33,12 @@ public enum ErrorMessage {
     // Startup Scanner Errors
     STARTUP_SCAN_FAILED("Startup scan failed"),
     FAILED_TO_SCAN_DIRECTORY("Failed to scan directory: {}"),
-    FAILED_TO_QUEUE_FILE("Failed to queue file: {}");
+    FAILED_TO_QUEUE_FILE("Failed to queue file: {}"),
+
+    // File Watcher Errors
+    FILE_WATCHER_FAILED("File watcher failed: {}"),
+    DIRECTORY_REGISTRATION_FAILED("Failed to register directory: {}"),
+    FILE_PROCESSING_FAILED("Failed to process file event: {}");
 
     private final String message;
 

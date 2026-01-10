@@ -21,10 +21,6 @@ public class RegistrationShutdownHook {
 
     @PreDestroy
     public void onShutdown() {
-        if (!properties.isEnabled()) {
-            return;
-        }
-
         try {
             log.info(LogMessage.MARKING_MACHINE_INACTIVE_ON_SHUTDOWN.getMessage());
 

@@ -38,7 +38,6 @@ spring:
 
 machine:
   registration:
-    enabled: ${MACHINE_REGISTRATION_ENABLED:true}
     machine-name: ${MACHINE_NAME:}
     heartbeat-interval-ms: ${HEARTBEAT_INTERVAL:30000}
 
@@ -46,6 +45,27 @@ file-watcher:
   configs:
     scan-interval-ms: ${WATCH_FOLDER_SCAN_INTERVAL:60000}
     base-path: ${WATCH_FOLDER_BASE_PATH:/data/01_ingestion/}
+
+  # Default exclude patterns for common temporary and system files
+  # These patterns are automatically applied to all watch folder configurations
+  default-exclude-patterns:
+    - "*.tmp"           # Temporary files
+    - "*.temp"
+    - "~$*"             # Microsoft Office temporary files
+    - ".~lock.*"        # LibreOffice lock files
+    - ".DS_Store"       # macOS metadata
+    - "Thumbs.db"       # Windows thumbnails
+    - "desktop.ini"     # Windows folder config
+    - ".Spotlight-V100" # macOS Spotlight
+    - ".Trashes"        # macOS trash
+    - "*.lock"          # Lock files
+    - "*.lck"
+    - "*.bak"           # Backup files
+    - "*.backup"
+    - "*~"              # Backup suffix
+    - "*.swp"           # Vim swap files
+    - "*.swo"
+    - ".*.swp"          # Hidden swap files
 
 server:
   port: ${SERVER_PORT:8080}

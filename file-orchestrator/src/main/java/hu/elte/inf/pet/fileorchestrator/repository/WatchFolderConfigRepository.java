@@ -13,7 +13,7 @@ public interface WatchFolderConfigRepository extends JpaRepository<WatchFolderCo
 
     List<WatchFolderConfig> findByMachineId(String machineId);
 
-    List<WatchFolderConfig> findByIsEnabledTrue();
+    List<WatchFolderConfig> findByMachineIdAndIsEnabledTrue(String machineId);
 
     Optional<WatchFolderConfig> findByMachineIdAndFolderPath(String machineId, String folderPath);
 

@@ -8,6 +8,8 @@ import lombok.Getter;
  */
 @Getter
 public enum LogMessage {
+    // System Properties
+    FAILED_TO_GET_HOST_NAME("Failed to get hostname via InetAddress, trying environment variable"),
 
     // Machine Registration - Lifecycle
     MACHINE_REGISTRATION_IS_DISABLED("Machine registration is disabled"),
@@ -37,7 +39,13 @@ public enum LogMessage {
     STARTUP_SCAN_COMPLETED("Startup scan completed: foundPending={}, scannedFiles={}, newFiles={}, queuedFiles={}"),
     QUEUING_PENDING_FILE("Queuing pending file: {}"),
     FOUND_NEW_FILE("Found new file: {}"),
-    SKIPPING_EXISTING_FILE("Skipping existing file: {}");
+    SKIPPING_EXISTING_FILE("Skipping existing file: {}"),
+
+    // File Watcher
+    FILE_WATCHER_STARTED("File watcher started for {} folder(s)"),
+    WATCHING_DIRECTORY("Watching directory: {} (recursive: {})"),
+    FILE_EVENT_DETECTED("File event: {} - {}"),
+    OVERFLOW_DETECTED("Overflow detected, rescanning: {}");
 
     private final String message;
 
