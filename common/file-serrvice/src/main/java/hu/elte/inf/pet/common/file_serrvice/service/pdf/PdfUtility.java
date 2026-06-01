@@ -1,20 +1,25 @@
 package hu.elte.inf.pet.common.file_serrvice.service.pdf;
 
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.rendering.PDFRenderer;
+import org.springframework.stereotype.Service;
+
+import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.imageio.ImageIO;
-
-import org.apache.pdfbox.Loader;
-import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.rendering.PDFRenderer;
-import org.springframework.stereotype.Service;
-
 @Service
 public class PdfUtility {
+
+    private final Pdf2Markdown pdf2Markdown;
+
+    public PdfUtility(Pdf2Markdown pdf2Markdown) {
+        this.pdf2Markdown = pdf2Markdown;
+    }
 
     public record PageRange(int startPage, int endPage) {
         public PageRange {
@@ -69,6 +74,10 @@ public class PdfUtility {
         }
 
         return images;
+    }
+
+    public String extractPdfToMarkdown(byte[] sourcePdf) {
+        return pdf2Markdown.convert(sourcePdf);
     }
 
 }

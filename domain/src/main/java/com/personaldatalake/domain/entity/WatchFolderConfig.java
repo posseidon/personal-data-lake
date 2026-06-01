@@ -44,15 +44,16 @@ public class WatchFolderConfig {
     @Builder.Default
     private Boolean isRecursive = false;
 
-    @Column(name = "watch_events", columnDefinition = "text[] DEFAULT ARRAY['CREATE', 'MODIFY']")
+    @Column(name = "watch_events", columnDefinition = "text[] DEFAULT ARRAY['ENTRY_CREATE', 'ENTRY_MODIFY']")
     @Builder.Default
-    private List<String> watchEvents = List.of("CREATE", "MODIFY");
+    private List<String> watchEvents = List.of("ENTRY_CREATE", "ENTRY_MODIFY");
 
     @Column(name = "include_patterns", columnDefinition = "text[] DEFAULT ARRAY['*']")
     @Builder.Default
     private List<String> includePatterns = List.of("*");
 
-    @Column(name = "exclude_patterns", columnDefinition = "character varying(255)[] DEFAULT ARRAY[]::character varying(255)[]")
+    @Column(name = "exclude_patterns", columnDefinition = "character varying(255)[] DEFAULT ARRAY[]::character " +
+            "varying(255)[]")
     @Builder.Default
     private List<String> excludePatterns = List.of();
 

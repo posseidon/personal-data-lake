@@ -22,5 +22,3 @@ logging:
     '[org.springframework]': OFF
     '[org.springframework.ai]': OFF
     '[hu.elte.inf.pet.common]': OFF
-  pattern:
-    console: ''

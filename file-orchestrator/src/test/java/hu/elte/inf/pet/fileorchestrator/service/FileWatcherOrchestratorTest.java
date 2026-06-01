@@ -37,7 +37,7 @@ class FileWatcherOrchestratorTest {
         // Inject the mocked executor since it's initialized in @PostConstruct
         ReflectionTestUtils.setField(orchestrator, "watcherExecutor", watcherExecutor);
     }
-    
+
     @Test
     void startWatching_shouldNotStartWatchersWhenNoConfigFound() {
         // Arrange

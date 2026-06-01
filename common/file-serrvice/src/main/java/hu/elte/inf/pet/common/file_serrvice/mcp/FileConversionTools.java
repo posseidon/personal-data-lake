@@ -13,6 +13,7 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
 
+import com.personaldatalake.domain.utility.FileUtil;
 import hu.elte.inf.pet.common.file_serrvice.service.ImageMergeService;
 import hu.elte.inf.pet.common.file_serrvice.service.WebScraperService;
 
@@ -58,11 +59,9 @@ public class FileConversionTools {
 			String imagePath = imagePaths.get(i);
 			Path path = Path.of(imagePath);
 
-			if (!Files.exists(path)) {
-				return "Error: Image file does not exist: " + imagePath;
-			}
-			if (!Files.isReadable(path)) {
-				return "Error: Cannot read image file: " + imagePath;
+			String validationError = FileUtil.validateReadablePath(path).orNull();
+			if (validationError != null) {
+				return "Error: " + validationError;
 			}
 
 			try {
@@ -102,12 +101,9 @@ public class FileConversionTools {
 		}
 
 		Path sourceImage = Path.of(imagePath);
-		if (!Files.exists(sourceImage)) {
-			return "Error: Image file does not exist: " + imagePath;
-		}
-
-		if (!Files.isReadable(sourceImage)) {
-			return "Error: Cannot read image file: " + imagePath;
+		String validationError = FileUtil.validateReadablePath(sourceImage).orNull();
+		if (validationError != null) {
+			return "Error: " + validationError;
 		}
 
 		String originalFilename = sourceImage.getFileName().toString();
