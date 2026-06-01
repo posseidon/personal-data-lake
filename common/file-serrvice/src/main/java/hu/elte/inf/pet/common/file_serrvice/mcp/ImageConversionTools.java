@@ -21,6 +21,7 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
 
+import com.personaldatalake.domain.utility.FileUtil;
 import hu.elte.inf.pet.common.file_serrvice.service.ImageMergeService;
 import hu.elte.inf.pet.common.file_serrvice.service.img.ImagePreprocessingPipeline;
 import hu.elte.inf.pet.common.file_serrvice.service.img.ImagePreprocessingStep;
@@ -74,11 +75,9 @@ public class ImageConversionTools {
 			String imagePath = imagePaths.get(i);
 			Path path = Path.of(imagePath);
 
-			if (!Files.exists(path)) {
-				return "Error: Image file does not exist: " + imagePath;
-			}
-			if (!Files.isReadable(path)) {
-				return "Error: Cannot read image file: " + imagePath;
+			String validationError = FileUtil.validateReadablePath(path).orNull();
+			if (validationError != null) {
+				return "Error: " + validationError;
 			}
 
 			try {
@@ -116,12 +115,9 @@ public class ImageConversionTools {
 		}
 
 		Path sourceImage = Path.of(imagePath);
-		if (!Files.exists(sourceImage)) {
-			return "Error: Image file does not exist: " + imagePath;
-		}
-
-		if (!Files.isReadable(sourceImage)) {
-			return "Error: Cannot read image file: " + imagePath;
+		String validationError = FileUtil.validateReadablePath(sourceImage).orNull();
+		if (validationError != null) {
+			return "Error: " + validationError;
 		}
 
 		String originalFilename = sourceImage.getFileName().toString();
@@ -157,10 +153,11 @@ public class ImageConversionTools {
 			@ToolParam(description = "Absolute path to the directory containing images") String directoryPath,
 			@ToolParam(description = "Subdirectory name for output files (e.g., 'processed')") String outputSubdir) {
 
-		Path inputDir = Path.of(directoryPath);
-		if (!Files.isDirectory(inputDir)) {
-			return "Error: Not a valid directory: " + directoryPath;
+		String validationError = FileUtil.validateDirectory(directoryPath).orNull();
+		if (validationError != null) {
+			return "Error: " + validationError;
 		}
+		Path inputDir = Path.of(directoryPath);
 
 		Path outputDir = inputDir.resolve(outputSubdir);
 		try {
@@ -221,10 +218,11 @@ public class ImageConversionTools {
 			@ToolParam(description = "Absolute path to the directory containing images") String directoryPath,
 			@ToolParam(description = "Subdirectory name for output files (e.g., 'split')") String outputSubdir) {
 
-		Path inputDir = Path.of(directoryPath);
-		if (!Files.isDirectory(inputDir)) {
-			return "Error: Not a valid directory: " + directoryPath;
+		String validationError = FileUtil.validateDirectory(directoryPath).orNull();
+		if (validationError != null) {
+			return "Error: " + validationError;
 		}
+		Path inputDir = Path.of(directoryPath);
 
 		Path outputDir = inputDir.resolve(outputSubdir);
 		try {

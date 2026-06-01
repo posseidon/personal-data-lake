@@ -10,6 +10,7 @@ import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Service;
 
+import com.personaldatalake.domain.utility.FileUtil;
 import hu.elte.inf.pet.common.file_serrvice.service.pdf.PdfUtility;
 import hu.elte.inf.pet.common.file_serrvice.service.pdf.PdfUtility.PageRange;
 
@@ -35,14 +36,11 @@ public class PdfUtilityTool {
             return "Error: No page ranges provided";
         }
 
+        String validationError = FileUtil.validateReadableFile(pdfFilePath).orNull();
+        if (validationError != null) {
+            return "Error: " + validationError;
+        }
         Path sourcePath = Path.of(pdfFilePath);
-        if (!Files.exists(sourcePath)) {
-            return "Error: PDF file does not exist: " + pdfFilePath;
-        }
-
-        if (!Files.isReadable(sourcePath)) {
-            return "Error: Cannot read PDF file: " + pdfFilePath;
-        }
 
         // Parse page ranges
         List<PageRange> ranges;
@@ -112,14 +110,11 @@ public class PdfUtilityTool {
             return "Error: DPI must be a positive number";
         }
 
+        String validationError = FileUtil.validateReadableFile(pdfFilePath).orNull();
+        if (validationError != null) {
+            return "Error: " + validationError;
+        }
         Path sourcePath = Path.of(pdfFilePath);
-        if (!Files.exists(sourcePath)) {
-            return "Error: PDF file does not exist: " + pdfFilePath;
-        }
-
-        if (!Files.isReadable(sourcePath)) {
-            return "Error: Cannot read PDF file: " + pdfFilePath;
-        }
 
         // Read source PDF
         byte[] sourcePdf;
@@ -166,6 +161,53 @@ public class PdfUtilityTool {
         }
 
         return "Successfully extracted " + outputPaths.size() + " pages as PNG images: " + String.join(", ", outputPaths);
+    }
+
+    @Tool(description = "Extract the text content of a PDF file and save it as a Markdown (.md) file next to the source PDF.")
+    public String extractPdfToMarkdown(
+            @ToolParam(description = "Absolute path to the source PDF file") String pdfFilePath) {
+
+        if (pdfFilePath == null || pdfFilePath.isEmpty()) {
+            return "Error: No PDF file path provided";
+        }
+
+        String validationError = FileUtil.validateReadableFile(pdfFilePath).orNull();
+        if (validationError != null) {
+            return "Error: " + validationError;
+        }
+        Path sourcePath = Path.of(pdfFilePath);
+
+        byte[] sourcePdf;
+        try {
+            sourcePdf = Files.readAllBytes(sourcePath);
+        } catch (IOException e) {
+            return "Error: Failed to read PDF file - " + e.getMessage();
+        }
+
+        String markdown;
+        try {
+            markdown = pdfUtility.extractPdfToMarkdown(sourcePdf);
+        } catch (RuntimeException e) {
+            return "Error: Failed to extract PDF content - " + e.getMessage();
+        }
+
+        Path parentDir = sourcePath.getParent();
+        if (parentDir == null) {
+            parentDir = Path.of(".");
+        }
+        String originalFilename = sourcePath.getFileName().toString();
+        String baseName = originalFilename.endsWith(".pdf")
+                ? originalFilename.substring(0, originalFilename.length() - 4)
+                : originalFilename;
+
+        Path outputPath = parentDir.resolve(baseName + ".md");
+        try {
+            Files.writeString(outputPath, markdown);
+        } catch (IOException e) {
+            return "Error: Failed to write Markdown file - " + e.getMessage();
+        }
+
+        return "Successfully extracted PDF content to Markdown: " + outputPath.toAbsolutePath();
     }
 
     private List<PageRange> parsePageRanges(String pageRanges) {

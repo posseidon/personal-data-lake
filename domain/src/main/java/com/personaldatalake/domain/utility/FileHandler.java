@@ -38,17 +38,10 @@ public class FileHandler {
         this.tika = tikaInstance;
 
         this.path = Paths.get(filePath);
-        if (!path.isAbsolute()) {
-            log.error("File path must be absolute: {}", filePath);
-            throw new IllegalArgumentException("File path must be absolute: " + filePath);
-        }
-        if (!Files.exists(path)) {
-            log.error("File does not exist: {}", filePath);
-            throw new IllegalArgumentException("File does not exist: " + filePath);
-        }
-        if (!Files.isDirectory(path)) {
-            log.error("Path is not a directory: {}", filePath);
-            throw new IllegalArgumentException("Path is not a directory: " + filePath);
+        FileUtil.PathValidationResult validation = FileUtil.validateAbsoluteDirectory(this.path);
+        if (!validation.isValid()) {
+            log.error(validation.getErrorMessage());
+            validation.orElseThrow();
         }
 
         log.info("FileHandler initialized successfully for directory: {}", path);
@@ -106,20 +99,24 @@ public class FileHandler {
     private void walkSafe(Path dir, List<Path> result) {
         try (var stream = Files.list(dir)) {
             for (Path entry : (Iterable<Path>) stream::iterator) {
-                try {
-                    if (Files.isDirectory(entry)) {
-                        log.trace("Entering directory: {}", entry);
-                        walkSafe(entry, result);
-                    } else if (Files.isRegularFile(entry)) {
-                        result.add(entry);
-                        log.trace("Found file: {}", entry);
-                    }
-                } catch (Exception e) {
-                    log.debug("Skipping entry {} due to exception: {}", entry, e.getMessage());
-                }
+                processEntry(entry, result);
             }
         } catch (Exception e) {
             log.debug("Skipping directory {} due to exception: {}", dir, e.getMessage());
+        }
+    }
+
+    private void processEntry(Path entry, List<Path> result) {
+        try {
+            if (FileUtil.isDirectory(entry)) {
+                log.trace("Entering directory: {}", entry);
+                walkSafe(entry, result);
+            } else if (FileUtil.isRegularFile(entry)) {
+                result.add(entry);
+                log.trace("Found file: {}", entry);
+            }
+        } catch (Exception e) {
+            log.debug("Skipping entry {} due to exception: {}", entry, e.getMessage());
         }
     }
 }
